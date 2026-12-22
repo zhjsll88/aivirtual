@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI虚拟服装试穿工具｜上传照片AI虚拟换装生成穿搭效果</title>
+    <meta name="description"
+          content="AI虚拟服装试穿工具，上传真人全身照片和服装图片，一键AI虚拟换装，在线生成衣服上身穿搭效果图，无需真实试衣，快速预览服装上身效果。">
+    <meta name="keywords"
+          content="AI虚拟试穿,虚拟服装试穿,AI换装,虚拟试衣,AI衣服生成,AI上传照片虚拟试穿,真人照片AI试穿衣服,图片上传虚拟换装工具,在线AI服装试穿,把衣服P到身上AI,AI生成穿搭效果图,虚拟试衣网页工具,上传服装图片AI试穿,AI图片换装生成衣服上身效果">
+    <meta name="robots" content="index,follow">
+    <meta name="author" content="AI虚拟服装试穿工具">
+    <meta property="og:title" content="AI虚拟服装试穿工具">
+    <meta property="og:description" content="上传真人全身照与服装图片，AI虚拟换装，快速生成服装上身穿搭效果图。">
+    <meta property="og:type" content="website">
+    <meta property="og:image"
+          content="https://lf3-static.bytednsdoc.com/obj/eden-cn/ylcylz_fsph_ryhs/ljhwZthlaukjlkulzlp/feisuda/avatar/12.svg">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AI虚拟服装试穿工具">
+    <meta name="twitter:description" content="上传真人全身照片、服装图片，AI虚拟试穿生成穿搭上身效果。">
+    <meta name="twitter:image"
+          content="https://lf3-static.bytednsdoc.com/obj/eden-cn/ylcylz_fsph_ryhs/ljhwZthlaukjlkulzlp/feisuda/avatar/12.svg">
+    <link rel="icon"
+          href="https://lf3-static.bytednsdoc.com/obj/eden-cn/ylcylz_fsph_ryhs/ljhwZthlaukjlkulzlp/feisuda/avatar/12.svg">
+    <link rel="stylesheet" href="aiclass.css">
+</head>
+
+<body>
+<div class="app">
+
+    <!-- ===== 上部：聊天记录框 ===== -->
+    <section class="chat-panel" aria-label="聊天记录框">
+        <div class="chat-header">
+            <span class="dot"></span>
+            <h1>虚拟试穿 · 对话记录</h1>
+            <span class="sub">上传照片后即可生成搭配效果</span>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="empty-tip">
+                <div class="icon">👗</div>
+                这里是聊天记录区域<br>
+                请在下方上传全身照片与服装照片
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 中部：工具条 ===== -->
+    <section class="toolbar" aria-label="上传工具条">
+        <!-- 工具 1：干净背景真人全身照片 -->
+        <div class="tool-item" id="toolPhoto">
+            <div class="tool-thumb" id="thumbPhoto">🧍</div>
+            <div class="tool-meta">
+                <div class="title">① 真人全身照片</div>
+            </div>
+            <button type="button" class="tool-btn" id="btnPhoto">上传照片</button>
+            <input type="file" id="inputPhoto" accept="image/*" hidden>
+        </div>
+
+        <!-- 工具 2：想穿的服装照片 -->
+        <div class="tool-item" id="toolOutfit">
+            <div class="tool-thumb" id="thumbOutfit">👕</div>
+            <div class="tool-meta">
+                <div class="title">② 想穿的服装照片</div>
+            </div>
+            <button type="button" class="tool-btn" id="btnOutfit">上传服装</button>
+            <input type="file" id="inputOutfit" accept="image/*" hidden>
+        </div>
+
+        <!-- 发送按钮 -->
+        <button type="button" class="send-btn" id="sendBtn">发送</button>
+    </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== 弹出层：校验不通过提示 ===== -->
+<div class="modal-mask" id="modalMask" role="dialog" aria-modal="true">
+    <div class="modal-card">
+        <div class="modal-title">请完善信息后再发送</div>
+        <div class="modal-desc">以下内容尚未完成，请补充后重试：</div>
+        <div class="modal-list" id="modalList"></div>
+        <div class="modal-actions">
+            <button type="button" class="modal-btn ghost" id="modalCancel">取消</button>
+            <button type="button" class="modal-btn primary" id="modalOk">知道了</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 弹出层：付款解锁（倒计时结束自动显示清晰结果图） ===== -->
+<div class="modal-mask" id="paywallMask" role="dialog" aria-modal="true">
+    <div class="modal-card paywall-card">
+        <div class="modal-title">扫码支付 · 解锁上身效果</div>
+        <div class="paywall-qr">
+            <img id="paywallQrImg" alt="微信收款二维码（2元）">
+        </div>
+        <div class="paywall-amount">¥2.00</div>
+        <div class="paywall-text">付款后即可拿到最终上身效果。</div>
+        <div class="paywall-countdown">剩余 <span id="paywallCountdown">30</span> 秒自动解锁</div>
+    </div>
+</div>
+
+<!-- ===== 图片放大预览弹层 ===== -->
+<div class="img-lightbox" id="imgLightbox" role="dialog" aria-modal="true">
+    <button type="button" class="img-lightbox-close" id="imgLightboxClose" aria-label="关闭预览">×</button>
+    <img id="imgLightboxImg" alt="放大预览">
+</div>
+<script src="aijs.js"></script>
+</body>
+</html>
